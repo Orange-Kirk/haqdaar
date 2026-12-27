@@ -496,6 +496,11 @@ html {
   scroll-behavior: smooth;
 }
 
+/* A pending scroll to the old answer can otherwise move the new question out of view. */
+html:has(#question-label) {
+  scroll-behavior: auto;
+}
+
 /* ---------------------------------------------------------------------------
  * Motion and depth. Everything below is cancelled wholesale by the
  * prefers-reduced-motion block at the end of this file — nothing here is load

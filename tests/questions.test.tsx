@@ -248,6 +248,46 @@ describe("the land question states its unit", () => {
 });
 
 describe("§11 question flow affordances", () => {
+  it("keeps the next number field ready for typing on Next and Back", () => {
+    render(<Questionnaire />);
+    const age = screen.getByLabelText("How old are you?");
+    expect(document.activeElement).toBe(age);
+    fireEvent.change(age, { target: { value: "67" } });
+    const next = screen.getByRole("button", { name: "Next" });
+    next.focus();
+    fireEvent.click(next);
+    const income = screen.getByLabelText(/household earn in a month/);
+    expect(document.activeElement).toBe(income);
+    fireEvent.click(screen.getByText("Back"));
+    expect(document.activeElement).toBe(screen.getByLabelText("How old are you?"));
+  });
+
+  it("leaves initial focus alone and starts at the heading on a short screen", () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    try {
+      render(<Questionnaire />);
+      const age = screen.getByLabelText("How old are you?");
+      expect(document.activeElement).toBe(age);
+      fireEvent.change(age, { target: { value: "67" } });
+      fireEvent.keyDown(age, { key: "Enter" });
+      expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 }));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("focuses the new heading after a choice and on Back across a skipped question", () => {
+    render(<Questionnaire />);
+    answerLeadingNumericSteps();
+    expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 }));
+    fireEvent.click(screen.getByText("No"));
+    expect(document.activeElement).toBe(screen.getByText("Do you already receive any government pension?"));
+    const back = screen.getByRole("button", { name: "Back" });
+    back.focus();
+    fireEvent.click(back);
+    expect(document.activeElement).toBe(screen.getByText("Do you have a disability certificate?"));
+  });
+
   it("announces progress to a screen reader, not only as a bar", () => {
     render(<Questionnaire />);
     const bar = screen.getByRole("progressbar");

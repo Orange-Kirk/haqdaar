@@ -140,12 +140,14 @@ function ChoiceButtons({
 /** A large numeric field with an explicit confirm button — free typing has no natural
  * "done" signal, unlike a tap on a choice button, so this step needs one. */
 function NumberField({
+  autoFocus,
   value,
   onChange,
   dir,
   unit,
   onSubmit,
 }: {
+  autoFocus: boolean;
   value: string;
   onChange: (value: string) => void;
   dir: "ltr" | "rtl";
@@ -177,7 +179,7 @@ function NumberField({
       ref={inputRef}
       type="number"
       inputMode="decimal"
-      autoFocus
+      autoFocus={autoFocus}
       aria-describedby="question-example"
       onKeyDown={(e) => {
         // Enter/Go on the phone keypad submits, so a person never hunts for the button.
@@ -323,6 +325,8 @@ export default function Questionnaire() {
         }}
       >
         <NumberField
+          key={field}
+          autoFocus={stepIndex === 0}
           value={draft}
           onChange={setNumberDraft}
           dir={dir}

@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, Home } from "lucide-react";
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { pageHref } from "@/lib/config";
 
 type PrimaryAction = {
@@ -61,6 +61,21 @@ export default function Question({
   langCode,
 }: QuestionProps) {
   const pct = Math.round((step / stepTotal) * 100);
+  const previousStep = useRef(step);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const controls = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (previousStep.current === step) return;
+    previousStep.current = step;
+
+    // The number field is labelled by the heading. On short screens, focusing it
+    // can scroll a long question behind the sticky header when the keypad opens.
+    const shortScreen = window.matchMedia?.("(height < 30rem)").matches;
+    const input = shortScreen ? null : controls.current?.querySelector("input");
+    (input ?? heading.current)?.focus({ preventScroll: true });
+    heading.current?.scrollIntoView?.({ block: "start", behavior: "instant" });
+  }, [step]);
 
   return (
     // `wrap-anywhere`, and little side padding on phones: some Tamil and Malayalam words are
@@ -114,13 +129,15 @@ export default function Question({
 
         <div className="card card-feature step-enter flex flex-1 flex-col px-2 py-6 sm:p-9">
           <h1
+            ref={heading}
             id="question-label"
-            className="-mx-1 font-display text-center text-[1.875rem] font-bold leading-tight text-text sm:mx-0 sm:text-4xl"
+            tabIndex={-1}
+            className="-mx-1 scroll-mt-28 font-display text-center text-[1.875rem] font-bold leading-tight text-text sm:mx-0 sm:scroll-mt-36 sm:[@media(min-height:30rem)]:text-4xl"
           >
             {label}
           </h1>
 
-          <div className="mt-8 flex-1">{children}</div>
+          <div ref={controls} className="mt-8 flex-1">{children}</div>
 
           {/* Below the control and tied to it, so it is announced with the field. */}
           <p
